@@ -5,6 +5,7 @@ import {
   defineEditorExtension,
   definePlugin,
   insertSourceBlock,
+  type EditorDragPreviewData,
   type PluginEditorExtension,
 } from "@tau/plugins";
 import Gallery from "./components/Gallery";
@@ -31,7 +32,24 @@ export const galleryExtension: PluginEditorExtension = defineEditorExtension({
       dataVersion: 1,
       kind: "block",
       isVoid: true,
-      drag: true,
+      drag: {
+        self: true,
+        children: true,
+        preview: (element): EditorDragPreviewData => {
+          const title = t("block.title");
+          const count = element.images.length;
+          if (!count) return { label: title, icon: "image" };
+          const first = element.images[0];
+          const countText = t("settings.imagesCount", { count });
+          const firstDesc = first?.desc?.trim();
+          return {
+            icon: "image",
+            thumbnail: first?.url || undefined,
+            text: firstDesc || title,
+            meta: firstDesc ? `${title} · ${countText}` : countText,
+          };
+        },
+      },
       frame: { keys: { Enter: OPEN_SETTINGS, " ": PREVIEW } },
       resources: [
         { path: "images[].url", kind: "image", alt: "desc", caption: "desc" },

@@ -38,10 +38,10 @@
     "zh-TW",
     "en-US"
   ],
-  "version": "0.1.9",
+  "version": "0.1.10",
   "targets": {
     "desktop": {
-      "minAppVersion": "0.68.0"
+      "minAppVersion": "0.76.0"
     },
     "android": {
       "minAppVersion": "0.7.0"
