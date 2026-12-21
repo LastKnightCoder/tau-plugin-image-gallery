@@ -445,7 +445,6 @@ export function GallerySettings({
               onChange={(event) => setLinkUrl(event.target.value)}
               placeholder={t("images.urlPlaceholder")}
               onKeyDown={(event) => {
-                if (event.nativeEvent.isComposing) return;
                 if (event.key === "Enter") {
                   event.preventDefault();
                   addLink();

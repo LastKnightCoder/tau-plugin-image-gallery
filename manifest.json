@@ -38,16 +38,16 @@
     "zh-TW",
     "en-US"
   ],
-  "version": "0.1.10",
+  "version": "0.1.11",
   "targets": {
     "desktop": {
-      "minAppVersion": "0.76.0"
+      "minAppVersion": "0.78.1"
     },
     "android": {
-      "minAppVersion": "0.7.0"
+      "minAppVersion": "0.13.1"
     },
     "ios": {
-      "minAppVersion": "0.7.0"
+      "minAppVersion": "0.13.1"
     }
   }
 }
