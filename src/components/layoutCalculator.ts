@@ -7,14 +7,8 @@ export interface LayoutConfig {
   justifyThreshold: number;
 }
 
-export interface ImageDimension {
-  id: string;
-  url: string;
-  desc?: string;
-  width: number;
-  height: number;
+export interface ImageDimension extends ImageGalleryItem {
   aspectRatio: number;
-  loaded: boolean;
 }
 
 export interface LayoutItem {
@@ -39,25 +33,12 @@ export const DEFAULT_CONFIG: LayoutConfig = {
   justifyThreshold: 0.9,
 };
 
-/**
- * 将 ImageGalleryItem 转换为带有尺寸信息的 ImageDimension
- */
-export function toImageDimension(
-  item: ImageGalleryItem,
-  loaded = false,
-): ImageDimension {
-  const width = item.width || 0;
-  const height = item.height || 0;
-  const aspectRatio = height > 0 ? width / height : 1;
-
+// 尺寸未知时先按方形排版，让宿主图片组件挂载并加载真实资源。
+export function toImageDimension(item: ImageGalleryItem): ImageDimension {
+  const { width = 0, height = 0 } = item;
   return {
-    id: item.id,
-    url: item.url,
-    desc: item.desc,
-    width,
-    height,
-    aspectRatio,
-    loaded: loaded || (width > 0 && height > 0),
+    ...item,
+    aspectRatio: width > 0 && height > 0 ? width / height : 1,
   };
 }
 
@@ -209,10 +190,7 @@ export function calculateLayout(
     ...userConfig,
   };
 
-  // 过滤掉未加载的图片
-  const validImages = images.filter((img) => img.loaded);
-
-  if (validImages.length === 0 || containerWidth <= 0) {
+  if (images.length === 0 || containerWidth <= 0) {
     return { items: [], totalHeight: 0 };
   }
 
@@ -222,8 +200,8 @@ export function calculateLayout(
   let currentAspectRatioSum = 0;
   let currentOffsetY = 0;
 
-  for (let i = 0; i < validImages.length; i++) {
-    const img = validImages[i];
+  for (let i = 0; i < images.length; i++) {
+    const img = images[i];
     const itemCount = currentRowImages.length + 1;
     const availableWidth =
       containerWidth - Math.max(0, itemCount - 1) * config.margins;

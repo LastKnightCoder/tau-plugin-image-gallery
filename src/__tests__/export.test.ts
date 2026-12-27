@@ -44,7 +44,7 @@ describe("横排布局", () => {
       { id: "a", url: "a", width: 400, height: 200 },
       { id: "b", url: "b", width: 200, height: 200 },
       { id: "c", url: "c", width: 300, height: 200 },
-    ].map((item) => toImageDimension(item, true));
+    ].map(toImageDimension);
     const layout = calculateLayout(items, 600, {
       rowHeight: 200,
       margins: 0,

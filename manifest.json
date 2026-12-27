@@ -38,7 +38,7 @@
     "zh-TW",
     "en-US"
   ],
-  "version": "0.1.11",
+  "version": "0.1.12",
   "targets": {
     "desktop": {
       "minAppVersion": "0.78.1"

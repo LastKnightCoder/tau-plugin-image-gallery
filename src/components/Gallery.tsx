@@ -26,8 +26,7 @@ import {
 } from "../types";
 import { galleryActions } from "../actions";
 import { messages, type MessageKey } from "../i18n";
-import HorizontalGallery from "./HorizontalGallery";
-import VerticalGallery from "./VerticalGallery";
+import GridGallery from "./GridGallery";
 import SwipeGallery from "./SwipeGallery";
 import { GallerySettings } from "./GallerySettings";
 
@@ -75,7 +74,16 @@ export default function Gallery({
   }, [readOnly]);
 
   const save = () => {
-    if (editing) update({ ...editing });
+    if (!editing || readOnly) return;
+    // 编辑弹窗打开期间，原图可能已加载并补齐尺寸。
+    const current = new Map(images.map((item) => [item.id, item]));
+    update({
+      ...editing,
+      images: editing.images.map((item) => {
+        const latest = current.get(item.id);
+        return latest?.url === item.url ? latest : item;
+      }),
+    });
     setEditing(null);
   };
 
@@ -88,13 +96,14 @@ export default function Gallery({
       if (readOnly) preview(index);
     },
     onItemDoubleClick: preview,
-    onUpdateDimensions: readOnly
-      ? undefined
-      : (next: ImageGalleryElement["images"]) => update({ images: next }),
   };
 
+  // 白板的自适应内容框依赖子元素的固有宽度，容器查询默认会将它折叠为零。
   return (
-    <div className="ig:@container">
+    <div
+      className="ig:@container"
+      style={{ containIntrinsicInlineSize: "280px" }}
+    >
     <div
       className={cn(
         "ig:relative",
@@ -139,20 +148,19 @@ export default function Gallery({
               />
             </BlockToolbar>
           )}
-          {mode === GalleryMode.Vertical ? (
-            <VerticalGallery
-              {...layoutProps}
-              columnCount={element.columnCount ?? 3}
-              gap={element.margins ?? 8}
-            />
-          ) : mode === GalleryMode.Inline ? (
+          {mode === GalleryMode.Inline ? (
             <SwipeGallery {...layoutProps} objectFit={element.objectFit} />
           ) : (
-            <HorizontalGallery
+            <GridGallery
               {...layoutProps}
+              mode={mode}
+              columnCount={element.columnCount}
               height={element.height}
-              margins={element.margins ?? 8}
-              lastRow={element.lastRow ?? "nojustify"}
+              margins={element.margins}
+              lastRow={element.lastRow}
+              onUpdateDimensions={
+                readOnly ? undefined : (images) => update({ images })
+              }
             />
           )}
         </div>

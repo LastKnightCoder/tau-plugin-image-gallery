@@ -1,14 +1,4 @@
-import type { ImageGalleryItem } from "../types";
-
-export interface ImageDimension {
-  id: string;
-  url: string;
-  desc?: string;
-  width: number;
-  height: number;
-  aspectRatio: number;
-  loaded: boolean;
-}
+import type { ImageDimension } from "./layoutCalculator";
 
 export interface MasonryConfig {
   columnCount: number;
@@ -38,28 +28,6 @@ export const DEFAULT_MASONRY_CONFIG: MasonryConfig = {
 };
 
 /**
- * 将 ImageGalleryItem 转换为带有尺寸信息的 ImageDimension
- */
-export function toImageDimension(
-  item: ImageGalleryItem,
-  loaded = false,
-): ImageDimension {
-  const width = item.width || 0;
-  const height = item.height || 0;
-  const aspectRatio = height > 0 ? width / height : 1;
-
-  return {
-    id: item.id,
-    url: item.url,
-    desc: item.desc,
-    width,
-    height,
-    aspectRatio,
-    loaded: loaded || (width > 0 && height > 0),
-  };
-}
-
-/**
  * 瀑布流布局计算 - 最短列优先算法
  *
  * 算法核心：
@@ -78,9 +46,7 @@ export function calculateMasonryLayout(
     ...userConfig,
   };
 
-  const validImages = images.filter((img) => img.loaded);
-
-  if (validImages.length === 0 || containerWidth <= 0) {
+  if (images.length === 0 || containerWidth <= 0) {
     return { items: [], totalHeight: 0, columnHeights: [] };
   }
 
@@ -94,7 +60,7 @@ export function calculateMasonryLayout(
   const columnHeights = new Array(columnCount).fill(0);
 
   // 遍历每张图片，放入最短的列
-  const items: MasonryLayoutItem[] = validImages.map((img) => {
+  const items: MasonryLayoutItem[] = images.map((img) => {
     // 找到最短列的索引
     const minHeight = Math.min(...columnHeights);
     const shortestColumn = columnHeights.indexOf(minHeight);
